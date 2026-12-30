@@ -223,3 +223,12 @@ def test_evaluate_instances_multilabel():
     assert actual_b_f1 == approx(expected_stats["b_f1"])
     actual_c_f1 = get_stat_value(actual_stats, "classification_c_f1")
     assert actual_c_f1 == approx(expected_stats["c_f1"])
+
+
+def test_single_class_f1_ignores_absent_indicator():
+    states = [_request_state(text, [_Option("yes", True)]) for text in ("yes", "invalid", "yes")]
+    # Two true positives, one false negative and no false positives.
+    for labels in (["yes"], None):
+        metric = ClassificationMetric(labels=labels, averages=["macro", "micro", "weighted", None])
+        scores = {stat.name.name: stat.mean for stat in metric.evaluate_instances(states, "")}
+        assert scores == approx({f"classification_{name}_f1": 0.8 for name in ("macro", "micro", "weighted", "yes")})

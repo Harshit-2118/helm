@@ -114,11 +114,14 @@ class ClassificationMetric(EvaluateInstancesMetric):
         )
         y_true = mlb.transform(y_true)
         y_pred = mlb.transform(y_pred)
+        # A single indicator column is interpreted as binary. Only the positive
+        # indicator represents a HELM class, not the absence of that class.
+        f1_labels = [1] if len(mlb.classes_) == 1 else None
         stats: List[Stat] = []
         for average in self.averages:
             for score_name in self.scores:
                 if score_name == "f1":
-                    score_value = f1_score(y_pred=y_pred, y_true=y_true, average=average)
+                    score_value = f1_score(y_pred=y_pred, y_true=y_true, average=average, labels=f1_labels)
                 elif score_name == "precision":
                     score_value = precision_score(y_pred=y_pred, y_true=y_true, average=average)
                 elif score_name == "recall":
